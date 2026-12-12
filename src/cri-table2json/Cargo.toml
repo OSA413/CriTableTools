@@ -10,7 +10,7 @@ license = "MIT"
 
 [dependencies]
 cri-table = { path = "../cri-table" }
-common_binary = { path = "../../src_tools/src/common/binary" }
+common_binary = { path = "../../src_tools_common/src/binary" }
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = { version = "1.0.151" }
 
