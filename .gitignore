@@ -245,3 +245,7 @@ ModelManifest.xml
 .fake/
 *.config
 [Rr]elease/*.xml
+
+# Added by cargo
+
+/target
