@@ -28,6 +28,7 @@ SOFTWARE.
 */
 
 #pragma endian big
+import std.core;
 
 enum CriFieldType: u8 {
     Name = 16,
@@ -51,11 +52,31 @@ enum CriFieldType: u8 {
     TypeMask = 15,
 };
 
-struct CriTableField {
-    
+// In the original code there was a read of each row of packed fields, incrementing one row at a time
+// and remembering each displacement of the fields relative to their rows.
+// For simplicity sake, and since row is of a fixed size, we won't accout for displacement of the fields
+// instead we will read each row's packed field's flag every time to "put" row's value in to the structure.
+// But I guess that's what the SonicAudioLib's code does anyway.
+// The most confusing part is that in "CriTable" the "table" part is as in a database table, not an excel table.
+
+// Rows and Fields as in a database table
+struct CriTableRow {
+    u32 test = parent.parent.row_position
+        + parent.parent.row_length * std::core::array_index();
+
+    if ((parent.flag & CriFieldType::Guid) == CriFieldType::Guid) {
+        u128 value;
+    } else if ((parent.flag & CriFieldType::Data) == CriFieldType::Data) {
+        u32 value_position @ test;
+        u32 value_length @ test + 0x4;
+        u8 value[value_length] @ 0x8
+            + parent.parent.data_pool_position
+            + value_position;
+    } 
 };
 
-struct CriTableRow {
+// Rows and Fields as in a database table
+struct CriTableField {
     u8 flag;
     
     // The following flag calculation is done as described here
@@ -110,9 +131,8 @@ struct CriTableRow {
     // Please note that null values are not covered by this hexpat because it doesn't work with CPK anyway
     // If I understand correctly, Null values are exclusive to CPK
     
-    // Fields data section
-    
-    
+    // Row data section
+    CriTableRow rows[parent.row_count];
 };
 
 struct CriTable {
@@ -129,7 +149,7 @@ struct CriTable {
     u16 row_length;
     u32 row_count;
     
-    CriTableRow rows[row_count];
+    CriTableField field[field_count];
 
     char table_name[] @ 0x8
         + string_pool_position
