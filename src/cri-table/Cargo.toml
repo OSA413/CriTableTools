@@ -14,7 +14,7 @@ common_utils = { path = "../../src_tools_common/src/utils" }
 bitflags = { version = "2.13.2" }
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = { version = "1.0.151" }
-itertools = "0.15.0"
+itertools = "0.16.0"
 
 [lints]
 workspace = true
