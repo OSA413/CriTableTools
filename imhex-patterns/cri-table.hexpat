@@ -58,32 +58,43 @@ enum CriFieldType: u8 {
 // But I guess that's what the SonicAudioLib's code does anyway
 // The most confusing part is that in CriTable the "table" part is as in a database table, not an excel table
 
-
 // Rows and Fields as in a database
-struct CriTableValue {
-    u32 field_index = std::core::array_index() % parent.field_count;
-    u32 row_index = std::core::array_index() / parent.field_count;
-    
-    u8 field_flag = parent.fields[field_index].flag;
-
-    u32 current_field_pointer = 0x8
-        + parent.row_position
-        + parent.row_length * row_index;
+struct CriTableFieldOfRow {
+    u8 field_flag = parent.parent.fields[std::core::array_index()].flag;
 
     if ((field_flag & CriFieldType::Guid) == CriFieldType::Guid) {
-        u128 value @ current_field_pointer;
+        u128 value;
     } else if ((field_flag & CriFieldType::Data) == CriFieldType::Data) {
-        u32 value_position @ current_field_pointer;
-        u32 value_length @ current_field_pointer + 0x4;
-        //u8 value[value_length] @ 
-        //    + parent.parent.data_pool_position
-        //    + value_position;
+        u32 value_position;
+        u32 value_length;
+        u8 value[value_length] @ 0x8
+            + parent.parent.data_pool_position
+            + value_position;
     } else if ((field_flag & CriFieldType::String) == CriFieldType::String) {
-        u32 value_position @ current_field_pointer;
-        u32 value_length @ current_field_pointer + 0x4;
-        //u8 value[value_length] @ 
-        //    + parent.parent.data_pool_position
-        //    + value_position;
+        u32 value_position;
+        char value[] @ 0x8
+            + parent.parent.string_pool_position
+            + value_position;
+    } else if ((field_flag & CriFieldType::Double) == CriFieldType::Double) {
+        double value;
+    } else if ((field_flag & CriFieldType::Single) == CriFieldType::Single) {
+        float value;
+    } else if ((field_flag & CriFieldType::Int64) == CriFieldType::Int64) {
+        s64 value;
+    } else if ((field_flag & CriFieldType::UInt64) == CriFieldType::UInt64) {
+        u64 value;
+    } else if ((field_flag & CriFieldType::Int32) == CriFieldType::Int32) {
+        s32 value;
+    } else if ((field_flag & CriFieldType::UInt32) == CriFieldType::UInt32) {
+        u32 value;
+    } else if ((field_flag & CriFieldType::Int16) == CriFieldType::Int16) {
+        s16 value;
+    } else if ((field_flag & CriFieldType::UInt16) == CriFieldType::UInt16) {
+        u16 value;
+    } else if ((field_flag & CriFieldType::SByte) == CriFieldType::SByte) {
+        s8 value;
+    } else if ((field_flag & CriFieldType::Byte) == CriFieldType::Byte) {
+        u8 value;
     }
 };
 
@@ -94,10 +105,9 @@ struct CriTableField {
     // The following flag calculation is done as described here
     // https://learn.microsoft.com/en-us/dotnet/api/system.enum.hasflag?view=netframework-4.5.1#remarks
     // It's done in the reverse order becase '0x00001' returns true for '0x011111' as well as '0x0111'
-    // If someone knows how to simplify this calculation or how to create a function in imhex, tell me
     if ((flag & CriFieldType::Name) == CriFieldType::Name) {
         u32 string_position;
-        char value[] @ 0x8
+        char field_name[] @ 0x8
             + parent.string_pool_position
             + string_position;
     }
@@ -139,8 +149,18 @@ struct CriTableField {
             u8 default_value;
         }
     }
+    
     // Please note that null values are not covered by this hexpat because it doesn't work with CPK anyway
     // If I understand correctly, Null values are exclusive to CPK
+};
+
+// UPD: I just remembered that you can "walk" the pointers with the nested structure.
+// So it should be much easier to track the current offset of the fields whe you have
+// the length of the array to equal to the fields array length.
+
+// Rows and Fields as in a database
+struct CriTableRow {
+    CriTableFieldOfRow fields_of_row[parent.field_count];
 };
 
 struct CriTable {
@@ -158,7 +178,7 @@ struct CriTable {
     u32 row_count;
     
     CriTableField fields[field_count];
-    CriTableValue values[field_count * row_count];
+    CriTableRow rows[row_count];
 
     char table_name[] @ 0x8
         + string_pool_position
