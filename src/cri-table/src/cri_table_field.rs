@@ -53,10 +53,10 @@ impl CriFieldType {
 }
 
 pub struct CriTableField {
-    flag: CriTableFieldFlag,
-    name: String,
-    position: u32,
-    length: u32,
-    offset: u32,
-    value: CriFieldValue,
+    pub flag: CriTableFieldFlag,
+    pub name: String,
+    pub position: u32,
+    pub length: u32,
+    pub offset: u32,
+    pub value: CriFieldValue,
 }

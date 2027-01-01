@@ -1,6 +1,5 @@
 pub mod cri_table_field;
 pub mod cri_table_encoding_type;
-pub mod cri_table_internal;
 pub mod cri_table_field_flag;
 pub mod cri_table;
 pub mod cri_table_row;

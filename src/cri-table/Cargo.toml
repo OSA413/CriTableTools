@@ -2,6 +2,7 @@
 name = "cri-table"
 description = "Low-level library for working with CriTables"
 edition = "2024"
+version = "0.1.0"
 authors = ["Oleg \"OSA413\" Sokolov", "Skyth"]
 repository = "https://github.com/OSA413/CriTableTools"
 license = "MIT"
