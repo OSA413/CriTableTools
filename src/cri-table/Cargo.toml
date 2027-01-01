@@ -1,0 +1,16 @@
+[package]
+name = "cri-table"
+description = "Low-level library for working with CriTables"
+edition = "2024"
+authors = ["Oleg \"OSA413\" Sokolov", "Skyth"]
+repository = "https://github.com/OSA413/CriTableTools"
+license = "MIT"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+common_binary = { path = "../../src_tools_common/src/binary" }
+bitflags = "2.13.4"
+
+[lints]
+workspace = true

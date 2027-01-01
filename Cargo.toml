@@ -1,6 +1,8 @@
-[package]
-name = "CriTableTools"
-version = "0.1.0"
-edition = "2024"
+[workspace]
+members = [
+    "src/cri-table",
+]
+resolver = "3"
 
-[dependencies]
+[workspace.lints.clippy]
+unwrap_used = "deny"
