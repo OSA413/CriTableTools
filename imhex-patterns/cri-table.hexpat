@@ -61,40 +61,42 @@ enum CriFieldType: u8 {
 // Rows and Fields as in a database
 struct CriTableFieldOfRow {
     u8 field_flag = parent.parent.fields[std::core::array_index()].flag;
-
-    if ((field_flag & CriFieldType::Guid) == CriFieldType::Guid) {
-        u128 value;
-    } else if ((field_flag & CriFieldType::Data) == CriFieldType::Data) {
-        u32 value_position;
-        u32 value_length;
-        u8 value[value_length] @ 0x8
-            + parent.parent.data_pool_position
-            + value_position;
-    } else if ((field_flag & CriFieldType::String) == CriFieldType::String) {
-        u32 value_position;
-        char value[] @ 0x8
-            + parent.parent.string_pool_position
-            + value_position;
-    } else if ((field_flag & CriFieldType::Double) == CriFieldType::Double) {
-        double value;
-    } else if ((field_flag & CriFieldType::Single) == CriFieldType::Single) {
-        float value;
-    } else if ((field_flag & CriFieldType::Int64) == CriFieldType::Int64) {
-        s64 value;
-    } else if ((field_flag & CriFieldType::UInt64) == CriFieldType::UInt64) {
-        u64 value;
-    } else if ((field_flag & CriFieldType::Int32) == CriFieldType::Int32) {
-        s32 value;
-    } else if ((field_flag & CriFieldType::UInt32) == CriFieldType::UInt32) {
-        u32 value;
-    } else if ((field_flag & CriFieldType::Int16) == CriFieldType::Int16) {
-        s16 value;
-    } else if ((field_flag & CriFieldType::UInt16) == CriFieldType::UInt16) {
-        u16 value;
-    } else if ((field_flag & CriFieldType::SByte) == CriFieldType::SByte) {
-        s8 value;
-    } else if ((field_flag & CriFieldType::Byte) == CriFieldType::Byte) {
-        u8 value;
+    
+    if ((field_flag & CriFieldType::RowStorage) == CriFieldType::RowStorage) {
+        if ((field_flag & CriFieldType::Guid) == CriFieldType::Guid) {
+            u128 value;
+        } else if ((field_flag & CriFieldType::Data) == CriFieldType::Data) {
+            u32 value_position;
+            u32 value_length;
+            u8 value[value_length] @ 0x8
+                + parent.parent.data_pool_position
+                + value_position;
+        } else if ((field_flag & CriFieldType::String) == CriFieldType::String) {
+            u32 value_position;
+            char value[] @ 0x8
+                + parent.parent.string_pool_position
+                + value_position;
+        } else if ((field_flag & CriFieldType::Double) == CriFieldType::Double) {
+            double value;
+        } else if ((field_flag & CriFieldType::Single) == CriFieldType::Single) {
+            float value;
+        } else if ((field_flag & CriFieldType::Int64) == CriFieldType::Int64) {
+            s64 value;
+        } else if ((field_flag & CriFieldType::UInt64) == CriFieldType::UInt64) {
+            u64 value;
+        } else if ((field_flag & CriFieldType::Int32) == CriFieldType::Int32) {
+            s32 value;
+        } else if ((field_flag & CriFieldType::UInt32) == CriFieldType::UInt32) {
+            u32 value;
+        } else if ((field_flag & CriFieldType::Int16) == CriFieldType::Int16) {
+            s16 value;
+        } else if ((field_flag & CriFieldType::UInt16) == CriFieldType::UInt16) {
+            u16 value;
+        } else if ((field_flag & CriFieldType::SByte) == CriFieldType::SByte) {
+            s8 value;
+        } else if ((field_flag & CriFieldType::Byte) == CriFieldType::Byte) {
+            u8 value;
+        }
     }
 };
 
@@ -173,16 +175,17 @@ struct CriTable {
     u32 string_pool_position;
     u32 data_pool_position;
     u32 table_name_pointer;
+    
+    char table_name[] @ 0x8
+        + string_pool_position
+        + table_name_pointer;
+        
     u16 field_count;
     u16 row_length;
     u32 row_count;
     
     CriTableField fields[field_count];
     CriTableRow rows[row_count];
-
-    char table_name[] @ 0x8
-        + string_pool_position
-        + table_name_pointer;
 };
 
 CriTable table @ 0x0;
